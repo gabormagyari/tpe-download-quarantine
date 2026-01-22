@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Quarantine Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: #1a73e8;
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .header p {
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #1a73e8;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      flex: 1;
+    }
+
+    .setting-label {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .setting-description {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 24px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      border-radius: 24px;
+      transition: 0.3s;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background-color: #1a73e8;
+    }
+
+    .toggle input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+
+    .extension-manager {
+      margin-top: 16px;
+    }
+
+    .extension-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .extension-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .extension-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1557b0;
+    }
+
+    .btn-danger {
+      background: #f44336;
+      color: white;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background: #d32f2f;
+    }
+
+    .extension-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .extension-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+    }
+
+    .extension-tag button {
+      background: none;
+      border: none;
+      color: #1a73e8;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .extension-tag button:hover {
+      color: #d32f2f;
+    }
+
+    .history-section {
+      margin-top: 16px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-filename {
+      font-weight: 500;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .history-reason {
+      font-size: 12px;
+      color: #f44336;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #888;
+      padding: 24px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid #f44336;
+      color: #f44336;
+    }
+
+    .btn-clear:hover {
+      background: #ffebee;
+    }
+
+    .save-indicator {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #4caf50;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .save-indicator.visible {
+      opacity: 1;
+    }
+
+    .number-input {
+      width: 100px;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .number-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Download Quarantine Settings</h1>
+    <p>Configure download protection rules and preferences</p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-title">General Settings</div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Enable Protection</div>
+          <div class="setting-description">Intercept and evaluate downloads before they complete</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="enabledToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Show Notifications</div>
+          <div class="setting-description">Display notifications when downloads are blocked</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="notificationsToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Auto-release Safe Downloads</div>
+          <div class="setting-description">Automatically release downloads that pass evaluation</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="autoReleaseToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Quarantine Timeout</div>
+          <div class="setting-description">Time in seconds before quarantined items are auto-released</div>
+        </div>
+        <input type="number" id="timeoutInput" class="number-input" min="5" max="300" value="30">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Blocked File Extensions</div>
+      <p class="setting-description" style="margin-bottom: 16px;">Downloads with these file extensions will be blocked automatically</p>
+
+      <div class="extension-manager">
+        <div class="extension-input-row">
+          <input type="text" id="extensionInput" class="extension-input" placeholder="Enter extension (e.g., .exe, .bat)">
+          <button id="addExtensionBtn" class="btn btn-primary">Add</button>
+        </div>
+        <div id="extensionList" class="extension-list">
+          <!-- Extensions will be rendered here -->
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Upload Blocking</div>
+      <p class="setting-description" style="margin-bottom: 16px;">Block file uploads containing sensitive content</p>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Enable Upload Blocking</div>
+          <div class="setting-description">Scan uploaded files for prohibited content patterns</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="uploadBlockingToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Max File Size to Scan</div>
+          <div class="setting-description">Files larger than this will not be scanned (in MB)</div>
+        </div>
+        <input type="number" id="maxScanSizeInput" class="number-input" min="1" max="100" value="10">
+      </div>
+
+      <div class="extension-manager" style="margin-top: 16px;">
+        <div class="setting-label" style="margin-bottom: 8px;">Content Patterns</div>
+        <div class="extension-input-row">
+          <input type="text" id="patternInput" class="extension-input" placeholder="Enter pattern to block">
+          <button id="addPatternBtn" class="btn btn-primary">Add</button>
+        </div>
+        <div id="patternList" class="extension-list">
+          <!-- Patterns will be rendered here -->
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Blocked Downloads History</div>
+      <div id="historySection" class="history-section">
+        <div class="empty-state">No blocked downloads</div>
+      </div>
+      <button id="clearHistoryBtn" class="btn btn-clear" style="margin-top: 16px;">Clear History</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Blocked Uploads History</div>
+      <div id="uploadHistorySection" class="history-section">
+        <div class="empty-state">No blocked uploads</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="saveIndicator" class="save-indicator">Settings saved</div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

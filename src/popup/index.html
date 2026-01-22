@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Quarantine</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      min-height: 300px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f5f5f5;
+    }
+
+    .header {
+      background: #1a73e8;
+      color: white;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4caf50;
+    }
+
+    .status-dot.disabled {
+      background: #f44336;
+    }
+
+    .content {
+      padding: 16px;
+    }
+
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #888;
+      padding: 20px;
+      font-size: 13px;
+    }
+
+    .quarantine-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .quarantine-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .quarantine-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-filename {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 4px;
+      margin-left: 8px;
+    }
+
+    .btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-release {
+      background: #4caf50;
+      color: white;
+    }
+
+    .btn-release:hover {
+      background: #43a047;
+    }
+
+    .btn-block {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-block:hover {
+      background: #e53935;
+    }
+
+    .history-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-filename {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-reason {
+      font-size: 11px;
+      color: #f44336;
+      margin-top: 2px;
+    }
+
+    .footer {
+      padding: 12px 16px;
+      text-align: center;
+      border-top: 1px solid #ddd;
+    }
+
+    .btn-settings {
+      background: transparent;
+      border: 1px solid #1a73e8;
+      color: #1a73e8;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-settings:hover {
+      background: #e8f0fe;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 20px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      border-radius: 20px;
+      transition: 0.3s;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background-color: #1a73e8;
+    }
+
+    .toggle input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Download Quarantine</h1>
+    <div class="status-indicator">
+      <div id="statusDot" class="status-dot"></div>
+      <span id="statusText">Active</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="section">
+      <div class="toggle-container">
+        <span>Protection Enabled</span>
+        <label class="toggle">
+          <input type="checkbox" id="enableToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Quarantined Downloads</div>
+      <div id="quarantineList" class="quarantine-list">
+        <div class="empty-state">No quarantined downloads</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Recently Blocked Downloads</div>
+      <div id="historyList" class="quarantine-list">
+        <div class="empty-state">No blocked downloads</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Recently Blocked Uploads</div>
+      <div id="uploadHistoryList" class="quarantine-list">
+        <div class="empty-state">No blocked uploads</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button id="settingsBtn" class="btn-settings">Open Settings</button>
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

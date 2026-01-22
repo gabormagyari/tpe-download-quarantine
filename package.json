@@ -1,0 +1,25 @@
+{
+  "name": "tpe-download-quarantine",
+  "version": "1.0.0",
+  "description": "Chrome MV3 Download Quarantine Extension for Enterprise",
+  "type": "module",
+  "scripts": {
+    "dev": "cross-env EXTENSION_VARIANT=standard vite",
+    "dev:standard": "cross-env EXTENSION_VARIANT=standard vite",
+    "dev:enterprise": "cross-env EXTENSION_VARIANT=enterprise vite",
+    "build": "cross-env EXTENSION_VARIANT=standard tsc && cross-env EXTENSION_VARIANT=standard vite build",
+    "build:standard": "cross-env EXTENSION_VARIANT=standard tsc && cross-env EXTENSION_VARIANT=standard vite build",
+    "build:enterprise": "cross-env EXTENSION_VARIANT=enterprise tsc && cross-env EXTENSION_VARIANT=enterprise vite build",
+    "build:all": "npm run build:standard && npm run build:enterprise",
+    "preview": "vite preview",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.28",
+    "@types/chrome": "^0.0.287",
+    "cross-env": "^7.0.3",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}
